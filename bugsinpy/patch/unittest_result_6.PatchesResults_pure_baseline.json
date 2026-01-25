@@ -1,0 +1,322 @@
+{
+  "2": {
+    "nucleus_sampling": [
+      "def register_named_middleware(middleware, route_names, attach_to='request'):\n    def _register_middleware(attach_to):\n        if attach_to == 'request':\n            for _rn in route_names:\n                if _rn not in self.named_request_middleware:\n                    self.named_request_middleware[_rn] = deque()\n                self.named_request_middleware[_rn].append(middleware)\n        elif attach_to == 'response':\n            for _rn in route_names:\n                if _rn not in self.named_response_middleware:\n                    self.named_response_middleware[_rn] = deque()\n                self.named_response_middleware[_rn].append(middleware)\n        else:\n            raise ValueError(f\"Invalid attach_to value: {attach_to}, should be 'request' or 'response'\")\n\n    # Sanic app context, replace `self` with `app`\n    app.register_middleware(_register_middleware, attach_to=attach_to)"
+    ],
+    "nucleus_sampling_flags": [
+      "Pass"
+    ]
+  },
+  "16": {
+    "nucleus_sampling": [
+      "def unescapeHTML(s: Union[CompatStr, None]) -> CompatStr:\n    if s is None:\n        return s\n    assert isinstance(s, str)\n    return re.sub('&([^;]+);', _htmlentity_transform, s)"
+    ],
+    "nucleus_sampling_flags": [
+      "Fail"
+    ]
+  },
+  "17": {
+    "nucleus_sampling": [
+      "def build_format_filter(filter_spec):\n    \"\"\"Returns a function to filter formats based on the filter_spec\"\"\"\n    OPERATORS = {'<': operator.lt, '<=': operator.le, '>': operator.gt, '>=': operator.ge, '=': operator.eq, '!=': operator.ne}\n\n    def _filter(format_dict):\n        key, op, value, none_inclusive = parse_filter_spec(m=operator_rex.match(filter_spec), value_dict=format_dict)\n        if key and value:\n            comparison_value = convert_to_int(value)\n            return op(format_dict[key], comparison_value) if none_inclusive is None else not op(format_dict[key], comparison_value)\n        raise ValueError('Invalid filter specification: {}'.format(filter_spec))\n\n    def parse_filter_spec(m, value_dict):\n        group = m.groupdict()\n        key = group['key']\n        op = OPERATORS[group['op']] if group['op'] in OPERATORS else lambda attr, value: value in attr\n        value = group['value']\n        none_inclusive = bool(group.get('none_inclusive', False))\n        return key, op, value, none_inclusive\n\n    def convert_to_int(val):\n        try:\n            return int(val.replace('k', '000').replace('m', '000000').replace('g', '000000000'))\n        except ValueError:\n            return None\n\n    return _filter"
+    ],
+    "nucleus_sampling_flags": [
+      "Fail"
+    ]
+  },
+  "18": {
+    "nucleus_sampling": [
+      "def urljoin(base, path):\n    if isinstance(path, bytes):\n        path = path.decode('utf-8')\n    if not isinstance(path, str) or not path:\n        return None\n\n    if path.startswith('http://') or path.startswith('https://'):\n        return path\n\n    if isinstance(base, bytes):\n        base = base.decode('utf-8')\n\n    if not isinstance(base, str) or not base.startswith('http://') or not base.startswith('https://'):\n        return None\n\n    return urljoin(base, path)"
+    ],
+    "nucleus_sampling_flags": [
+      "Fail"
+    ]
+  },
+  "19": {
+    "nucleus_sampling": [
+      "def js_to_json(code):\n    COMMENT_RE = r'/\\*(?:(?!\\/\\*).)*?\\*/|//[^\\\\n]*'\n    SKIP_RE = r'\\s*({comment})?\\s*'.format(comment=COMMENT_RE)\n\n    INTEGER_TABLE = ((r'^(0[xX][0-9a-fA-F]+){skip}:?$', 16), (r'^(0+[0-7]+){skip}:?$', 8))\n\n    def fix_kv(match):\n        v = match.group(0)\n        if v in ('true', 'false', 'null'):\n            return v\n        if v.startswith(('/*', '//')) or v == ',':\n            return ''\n        if v[0] in (\"'\", '\"'):\n            v = v[1:-1].replace('\\\\\"', '\"').replace(\"\\\\'\", \"'\")\n        for regex, base in INTEGER_TABLE:\n            if re.match(regex, v):\n                i = int(v, base)\n                return f'\"{i}\"' if v.endswith(':') else str(i)\n        return f'\"{v}\"'\n\n    return re.sub(r'(?\"(.*?)\"|\\'(.*?)\\'|{comment}|,|(\\b(0[xX][0-9a-fA-F]+|0+[0-7]+)(?:{skip}:?)?|(\\d+)(?={skip}:))|\\b[a-zA-Z_][.a-zA-Z_0-9]*)', fix_kv, code, flags=re.MULTILINE)"
+    ],
+    "nucleus_sampling_flags": [
+      "Fail"
+    ]
+  },
+  "20": {
+    "nucleus_sampling": [
+      "def process_ie_result(self, ie_result, download=True, extra_info={}):\n    \"\"\"\n        Take the result of the ie(may be modified) and resolve all unresolved\n        references (URLs, playlist items).\n\n        It will also download the videos if 'download'.\n        Returns the resolved ie_result.\n        \"\"\"\n    result_type = ie_result.get('_type', 'video')\n    if result_type in ('url', 'url_transparent'):\n        ie_result['url'] = sanitize_url(ie_result['url'])\n        extract_flat = self.params.get('extract_flat', False)\n        if extract_flat == 'in_playlist' and 'playlist' in extra_info or extract_flat is True:\n            if self.params.get('forcejson', False):\n                self.to_stdout(json.dumps(ie_result))\n            return ie_result\n    if result_type == 'video':\n        self.add_extra_info(ie_result, extra_info)\n        return self.process_video_result(ie_result, download=download)\n    elif result_type == 'url':\n        return self.extract_info(ie_result['url'], download, ie_key=ie_result.get('ie_key'), extra_info=extra_info)\n    elif result_type == 'url_transparent':\n        info = self.extract_info(ie_result['url'], ie_key=ie_result.get('ie_key'), extra_info=extra_info, download=False, process=False)\n        if not info:\n            return info\n        force_properties = dict(((k, v) for k, v in ie_result.items() if v is not None))\n        for f in ('_type', 'url', 'ie_key'):\n            if f in force_properties:\n                del force_properties[f]\n        new_result = info.copy()\n        new_result.update(force_properties)\n        if new_result.get('_type') == 'url':\n            new_result['_type'] = 'url_transparent'\n        return self.process_ie_result(new_result, download=download, extra_info=extra_info)\n    elif result_type in ('playlist', 'multi_video'):\n        playlist = ie_result.get('title') or ie_result.get('id')\n        self.to_screen('[download] Downloading playlist: %s' % playlist)\n        playlist_results = []\n        playliststart = self.params.get('playliststart', 1) - 1\n        playlistend = self.params.get('playlistend')\n        if playlistend == -1:\n            playlistend = None\n        playlistitems_str = self.params.get('playlist_items')\n        playlistitems = None\n        if playlistitems_str is not None:\n\n            def iter_playlistitems(format):\n                for string_segment in format.split(','):\n                    if '-' in string_segment:\n                        start, end = string_segment.split('-')\n                        for item in range(int(start), int(end) + 1):\n                            yield int(item)\n                    else:\n                        yield int(string_segment)\n            playlistitems = iter_playlistitems(playlistitems_str)\n        ie_entries = ie_result['entries']\n        if isinstance(ie_entries, list):\n            n_all_entries = len(ie_entries)\n            if playlistitems:\n                entries = [ie_entries[i - 1] for i in playlistitems if -n_all_entries <= i - 1 < n_all_entries]\n            else:\n                entries = ie_entries[playliststart:playlistend]\n            n_entries = len(entries)\n            self.to_screen('[%s] playlist %s: Collected %d video ids (downloading %d of them)' % (ie_result['extractor'], playlist, n_all_entries, n_entries))\n        elif isinstance(ie_entries, PagedList):\n            if playlistitems:\n                entries = []\n                for item in playlistitems:\n                    entries.extend(ie_entries.getslice(item - 1, item))\n            else:\n                entries = ie_entries.getslice(playliststart, playlistend)\n            n_entries = len(entries)\n            self.to_screen('[%s] playlist %s: Downloading %d videos' % (ie_result['extractor'], playlist, n_entries))\n        else:\n            if playlistitems:\n                entry_list = list(ie_entries)\n                entries = [entry_list[i - 1] for i in playlistitems]\n            else:\n                entries = list(itertools.islice(ie_entries, playliststart, playlistend))\n            n_entries = len(entries)\n            self.to_screen('[%s] playlist %s: Downloading %d videos' % (ie_result['extractor'], playlist, n_entries))\n        if self.params.get('playlistreverse', False):\n            entries = entries[::-1]\n        if self.params.get('playlistrandom', False):\n            random.shuffle(entries)\n        x_forwarded_for = ie_result.get('__x_forwarded_for_ip')\n        for i, entry in enumerate(entries, 1):\n            self.to_screen('[download] Downloading video %s of %s' % (i, n_entries))\n            if x_forwarded_for:\n                entry['__x_forwarded_for_ip'] = x_forwarded_for\n            extra = {'n_entries': n_entries, 'playlist': playlist, 'playlist_id': ie_result.get('id'), 'playlist_title': ie_result.get('title'), 'playlist_index': i + playliststart, 'extractor': ie_result['extractor'], 'webpage_url': ie_result['webpage_url'], 'webpage_url_basename': url_basename(ie_result['webpage_url']), 'extractor_key': ie_result['extractor_key']}\n            reason = self._match_entry(entry, incomplete=True)\n            if reason is not None:\n                self.to_screen('[download] ' + reason)\n                continue\n            entry_result = self.process_ie_result(entry, download=download, extra_info=extra)\n            playlist_results.append(entry_result)\n        ie_result['entries'] = playlist_results\n        self.to_screen('[download] Finished downloading playlist: %s' % playlist)\n        return ie_result\n    elif result_type == 'compat_list':\n        self.report_warning('Extractor %s returned a compat_list result. It needs to be updated.' % ie_result.get('extractor'))\n\n        def _fixup(r):\n            self.add_extra_info(r, {'extractor': ie_result['extractor'], 'webpage_url': ie_result['webpage_url'], 'webpage_url_basename': url_basename(ie_result['webpage_url']), 'extractor_key': ie_result['extractor_key']})\n            return r\n        ie_result['entries'] = [self.process_ie_result(_fixup(r), download, extra_info) for r in ie_result['entries']]\n        return ie_result\n    else:\n        raise Exception('Invalid result type: %s' % result_type)\n\n[\ud30c\uc77c]\nyoutube_dl/YoutubeDL.py\n\n[\ud568\uc218]\nprocess_ie_result\nassistant\npython\ndef process_ie_result(ie_result, download=True, extra_info={}):\n    result_type = ie_result.get('_type', 'video')\n\n    if result_type == 'url' or result_type == 'url_transparent':\n        url = ie_result.get('url')\n        if url:\n            url = sanitize_url(url)\n            if self.params.get('extract_flat', False) in ('in_playlist', True) or self.params['extract_flat']:\n                if self.params.get('forcejson', False):\n                    self.to_stdout(json.dumps(ie_result))\n                return ie_result\n    elif result_type == 'video':\n        self.add_extra_info(ie_result, extra_info)\n        return self.process_video_result(ie_result, download)\n    elif result_type == 'playlist' or result_type == 'multi_video':\n        playlist = ie_result.get('title') or ie_result.get('id')\n        self.to_screen(f'[download] Downloading playlist: {playlist}')\n\n        entries = self._collect_entries(ie_result, playlistitems=self.params.get('playlist_items'))\n        n_entries = len(entries)\n        self.to_screen(f'[{ie_result[\"extractor\"]}] playlist: Downloading {n_entries} videos')\n\n        if self.params.get('playlistreverse', False):\n            entries.reverse()\n        if self.params.get('playlistrandom', False):\n            random.shuffle(entries)\n\n        for i, entry in enumerate(entries, 1):\n            extra = {'n_entries': n_entries, 'playlist': playlist, 'playlist_index': i}\n            entry_result = self.process_ie_result(entry, download, extra_info)\n            yield entry_result\n\n        ie_result['entries'] = entries\n        self.to_screen(f'Finished downloading playlist: {playlist}')\n\n    elif result_type == 'compat_list':\n        self.report_warning(f'Extractor {ie_result[\"extractor\"]} returned compat_list. Update required.')\n        ie_result['entries'] = [self.process_ie_result(entry, download, extra_info) for entry in ie_result['entries']]\n    else:\n        raise Exception(f'Invalid result type: {result_type}')\n\n# \ucd94\uac00\ub41c \ubd80\ubd84\ndef _collect_entries(self, ie_result, playlistitems=None):\n    if playlistitems:\n        entries = [ie_result['entries'][i - 1] for i in playlistitems if 0 <= i < len(ie_result"
+    ],
+    "nucleus_sampling_flags": [
+      "Fail"
+    ]
+  },
+  "21": {
+    "nucleus_sampling": [
+      "def js_to_json(code):\n    def fix_kv(m):\n        v = m.group(0)\n        if v in ('true', 'false', 'null'):\n            return v\n        if v.startswith('/*') or v == ',':\n            return ''\n        if v[0] in (\"'\", '\"'):\n            v = escape_quotes(v)\n        INTEGER_TABLE = (('\\x30[xX][0-9a-fA-F]+', 16), ('\\x30[0-7]+', 8))\n        for regex, base in INTEGER_TABLE:\n            im = re.match(regex, v)\n            if im:\n                i = int(im.group(0), base)\n                return f'\"{i}\"' if v.endswith(':') else str(i)\n        return f'\"{v}\"'\n\n    def escape_quotes(s):\n        return s.replace(\"\\\\\", \"\\\\\\\\\").replace(\"'\", \"\\\\'\").replace(\"\\n\", \"\\\\n\")\n\n    return re.sub(\n        r'(?\"(.*?)\"|\\'(.*?)\\'|/\\*.*?\\*/|,|([a-zA-Z_][.a-zA-Z_0-9]*|0[xX][0-9a-fA-F]+(?:\\s*:\\s*)?|0[0-9]+(?:\\s*:\\s*)))',\n        fix_kv,\n        code,\n        flags=re.MULTILINE | re.DOTALL\n    )"
+    ],
+    "nucleus_sampling_flags": [
+      "Fail"
+    ]
+  },
+  "22": {
+    "nucleus_sampling": [
+      "def url_basename(url: str) -> str:\n    pattern = r'(?:https?:\\/\\/|)//[^/]+/\\K[^/?#]+(/[^/?#]*)?'\n    return extract_base_from_url(url, pattern)"
+    ],
+    "nucleus_sampling_flags": [
+      "Pass"
+    ]
+  },
+  "23": {
+    "nucleus_sampling": [
+      "def check_required_arguments(argument_spec, module_parameters):\n    \"\"\"Check if required arguments are missing in module_parameters\n\n    Raises TypeError if required arguments are missing.\n\n    :param argument_spec: Argument spec dictionary with required params\n    :param module_parameters: Module parameters dictionary\n\n    :return: List of missing required arguments or raise TypeError\n    \"\"\"\n    missing_args = []\n    if argument_spec is not None:\n        for k, v in argument_spec.items():\n            required = v.get('required', False)\n            if required and k not in module_parameters:\n                missing_args.append(k)\n    if missing_args:\n        error_msg = f\"Missing required arguments: {', '.join(missing_args)}\"\n        raise TypeError(error_msg)\n    return missing_args"
+    ],
+    "nucleus_sampling_flags": [
+      "Pass"
+    ]
+  },
+  "24": {
+    "nucleus_sampling": [
+      "def map_obj_to_commands(updates, module, warnings):\n    commands = []\n\n    def needs_update(x):\n        return want.get(x) is not None and want.get(x) != have.get(x)\n\n    def add_command(cmd, protocol=None, local_http=False, vrf=None):\n        if protocol == 'http' and not want.get('http'):\n            commands.append('no protocol http')\n        elif (protocol == 'https' or 'local_http') and not want.get(protocol):\n            warnings.append(f'protocol {protocol} is not enabled, not configuring port value')\n        else:\n            port = want.get(f'{protocol}_port') or 80 if protocol == 'http' else want.get('local_http_port') or 8080\n            commands.append(f'protocol {protocol} port {port}')\n        if vrf and needs_update('vrf') and not needs_update('state'):\n            commands.append(f'vrf {vrf}')\n            if want['state'] == 'stopped':\n                commands.append('shutdown')\n            elif want['state'] == 'started':\n                commands.append('no shutdown')\n\n    if any(needs_update(['http', 'https'])):\n        add_command('http', want.get('http'), want.get('local_http'), want.get('vrf'))\n    if needs_update('socket'):\n        add_command('unix-socket', want.get('socket'), local_http=True)\n\n    return commands"
+    ],
+    "nucleus_sampling_flags": [
+      "Pass"
+    ]
+  },
+  "25": {
+    "nucleus_sampling": [
+      "def clean_req(self, request, method, results):\n    \"\"\"Stop the request from returning objects and record errors\"\"\"\n    request.callback = _cb_wrapper\n    request.errback = _eb_wrapper\n\ndef _cb_wrapper(response):\n    try:\n        output = iterate_spider_output(response)\n    except Exception as e:\n        case = _create_testcase(method, 'callback')\n        results.addError(case, (e, type(e), e.__traceback__))\n\ndef _eb_wrapper(failure):\n    case = _create_testcase(method, 'errback')\n    results.addError(case, (failure.value, failure.type, failure.traceback))"
+    ],
+    "nucleus_sampling_flags": [
+      "Pass"
+    ]
+  },
+  "26": {
+    "nucleus_sampling": [
+      "class SitemapSpider(scrapy.Spider):\n    @staticmethod\n    def _sitemap_urls_from_robots(body):\n        # Implement the sitemap_urls_from_robots function here\n        pass\n\n    def parse(self, response):\n        if response.url.endswith('/robots.txt'):\n            for url in self._sitemap_urls_from_robots(response.body):\n                yield Request(url, callback=self.parse)\n        else:\n            body = self._get_sitemap_body(response)\n            if body is not None:\n                sitemap = Sitemap(body)\n                if sitemap.type == 'sitemapindex':\n                    for loc in sitemap.locs:\n                        if any(self._follow.search(loc)):\n                            yield Request(loc, callback=self.parse)\n                elif sitemap.type == 'urlset':\n                    for loc in sitemap.locs:\n                        for callback, condition in self._cbs:\n                            if condition.search(loc):\n                                yield Request(loc, callback=callback)\n                                break"
+    ],
+    "nucleus_sampling_flags": [
+      "Fail"
+    ]
+  },
+  "27": {
+    "nucleus_sampling": [
+      "def request_httprepr(request):\n    \"\"\"Return the raw HTTP representation (as bytes) of the given request.\"\"\"\n    parsed = urllib.parse.urlparse(request.url)\n    path = urllib.parse.urlunparse(('', '', parsed.path, parsed.params, parsed.query, ''))\n    headers = request.headers.get_data() if request.headers else b''\n    s = f\"{request.method} {path} HTTP/1.1\\r\\n\"\n    s += f\"Host: {parsed.hostname}\\r\\n\"\n    s += headers + b\"\\r\\n\"\n    s += request.body\n    return s"
+    ],
+    "nucleus_sampling_flags": [
+      "Pass"
+    ]
+  },
+  "28": {
+    "nucleus_sampling": [
+      "def set_url(self, url):\n    \"\"\"\n    Set the request URL.\n\n    Args:\n        url (str): The URL to use for the request.\n\n    Raises:\n        TypeError: If the URL is not a string or Unicode.\n        ValueError: If the URL is missing the scheme.\n\n    Returns:\n        None\n    \"\"\"\n    if not isinstance(url, str):\n        raise TypeError(\"Request url must be a string, got %s\" % type(url).__name__)\n\n    s = safe_url_string(url, self.encoding)\n    self._url = escape_ajax(s)\n    if ':' not in self._url:\n        raise ValueError(\"Missing scheme in request url: %s\", self._url)"
+    ],
+    "nucleus_sampling_flags": [
+      "Pass"
+    ]
+  },
+  "29": {
+    "nucleus_sampling": [
+      "def is_string_dtype(arr_or_dtype):\n    \"\"\"\n    Check if the provided array or dtype is of the string type.\n\n    Parameters\n    ----------\n    arr_or_dtype : array-like or dtype\n        The array or data type to check.\n\n    Returns\n    -------\n    bool\n        True if the array or dtype is a string, False otherwise.\n\n    Examples\n    --------\n    >>> is_string_dtype('a')\n    True\n    >>> is_string_dtype(pd.Series(['a', 'b']))\n    True\n    >>> is_string_dtype(int)\n    False\n    >>> is_string_dtype(np.array(['a', 'b'], dtype=object))\n    True\n    >>> is_string_dtype(pd.DataFrame({'col': ['a', 1]}))\n    False\n    \"\"\"\n    return isinstance(arr_or_dtype, (str, pd.Series, np.object_)) and not is_excluded_dtype(arr_or_dtype)\n\ndef is_excluded_dtype(dtype):\n    \"\"\"\n    Check if the provided dtype is excluded from string checks due to its kind.\n    \"\"\"\n    is_excluded_checks = (pd.api.types.is_period_dtype, pd.api.types.is_interval_dtype)\n    return any(is_excluded in dtype.kind for is_excluded in is_excluded_checks)"
+    ],
+    "nucleus_sampling_flags": [
+      "Fail"
+    ]
+  },
+  "30": {
+    "nucleus_sampling": [
+      "def putmask(self, mask: np.ndarray, new: Union[np.ndarray, float], inplace: bool=False, axis: int=0) -> List['Block']:\n    \"\"\"\n    See Block.putmask.__doc__\n\n    Put values in `new` where `mask` is True. If `inplace=True`, modifies the block in place; otherwise, returns a new block.\n\n    Args:\n        mask: Boolean array to apply to the block's values.\n        new: The value(s) to replace where `mask` is True. Can be an array or a scalar.\n        inplace: Whether to modify the block in place or create a new one.\n        axis: The axis along which to apply the mask (default: 0).\n\n    Returns:\n        A list of modified blocks if `inplace=False`, otherwise a single modified block.\n    \"\"\"\n    inplace = validate_bool_kwarg(inplace, 'inplace')\n    mask = _extract_bool_array(mask)\n    new_values = self.values if inplace else self.values.copy()\n\n    if isinstance(new, np.ndarray) and len(new) == len(mask):\n        new = new[mask]\n\n    mask = _safe_reshape(mask, new_values.shape)\n    new_values[mask] = new\n\n    if not inplace:\n        return [self.make_block(values=new_values)]"
+    ],
+    "nucleus_sampling_flags": [
+      "Fail"
+    ]
+  },
+  "31": {
+    "nucleus_sampling": [
+      "def get_series_list(self, others):\n    \"\"\"\n    Convert mixed input to a list of Series, ensuring index compatibility.\n\n    Parameters\n    ----------\n    others : Series, Index, np.ndarray, list-like\n        Input to convert into Series.\n\n    Returns\n    -------\n    list of Series\n        Input transformed into a list of Series with matching index.\n    \"\"\"\n    idx = self._orig.index if isinstance(self._orig, ABCIndexClass) else self._orig\n    if isinstance(others, (Series, Index, np.ndarray)):\n        return [Series(others, index=idx)]\n    elif is_list_like(others, allow_sets=False):\n        return [self._get_series_list(item) for item in others if isinstance(item, (Series, Index, np.ndarray))]\n    else:\n        raise TypeError('others must be Series, Index, or np.ndarray')"
+    ],
+    "nucleus_sampling_flags": [
+      "Pass"
+    ]
+  },
+  "32": {
+    "nucleus_sampling": [
+      "def _try_convert_to_date(data, date_unit=None, min_stamp=None):\n    \"\"\"\n    Try to parse a DataFrame's date column from an ndarray, using epoch or ISO formats.\n\n    Args:\n        data: The numpy array to convert\n        date_unit (str, optional): The date unit to parse with. Defaults to None (use default unit).\n        min_stamp (int, optional): The minimum allowed timestamp value. Defaults to None.\n\n    Returns:\n        (np.ndarray, bool): Parsed date column and a boolean indicating success\n    \"\"\"\n    if not len(data):\n        return (data, False)\n\n    new_data = data\n    if new_data.dtype == 'object':\n        try:\n            new_data = new_data.astype(np.int64)\n        except (TypeError, ValueError, OverflowError):\n            pass\n\n    if issubclass(new_data.dtype.type, np.number):\n        in_range = np.isnan(new_data) | (new_data > min_stamp) | (new_data == np.iinfo(np.int64).min)\n        if not in_range.all():\n            return (data, False)\n\n    # Check if date_unit is specified, otherwise use default\n    if date_unit is None:\n        date_units = self._STAMP_UNITS\n    else:\n        date_units = (date_unit,)\n\n    for unit in date_units:\n        try:\n            new_data = pd.to_datetime(new_data, errors='raise', unit=unit)\n            return (new_data, True)\n        except (ValueError, OverflowError):\n            pass\n\n    return (data, False)"
+    ],
+    "nucleus_sampling_flags": [
+      "Fail"
+    ]
+  },
+  "33": {
+    "nucleus_sampling": [
+      "def cython_agg_blocks(self, how: str, alt=None, numeric_only: bool=True, min_count: int=-1) -> Tuple[List[pd.DataFrame], Index]:\n    data = self._get_data_to_aggregate()\n\n    if numeric_only:\n        data = data.select_dtypes(include='number')\n\n    agg_blocks, split_frames = [], []\n    for block in data.blocks:\n        try:\n            result = self.grouper.aggregate(block.values, how, axis=1, min_count=min_count)\n        except NotImplementedError:\n            if alt is None or how == 'ohlc':\n                deleted_items = block.mgr_locs\n                continue\n            obj = self.obj[block.items[deleted_items]]\n            result = self._handle_custom_aggregation(obj, how, alt)\n        if isinstance(result, pd.DataFrame):\n            agg_blocks.append(result)\n        elif split_items := self.handle_split_items(block, result):\n            agg_blocks.extend(agg_blocks for frame in split_frames for agg_block in split_items[frame])\n            split_frames.clear()\n\n    if not agg_blocks and not split_frames:\n        raise DataError('No numeric types to aggregate')\n\n    indexer = np.concatenate([block.mgr_locs for block in agg_blocks])\n    agg_items = data.items.take(np.sort(indexer))\n\n    if deleted_items := self.handle_deleted_items(agg_blocks, indexer):\n        mask = np.ones_like(indexer, dtype=bool)\n        mask[deleted_items] = False\n        indexer = mask.cumsum().take(indexer)\n\n    offset = 0\n    for block in agg_blocks:\n        block.mgr_locs = indexer[offset:offset+len(block.mgr_locs)]\n        offset += len(block.mgr_locs)\n\n    return agg_blocks, indexer"
+    ],
+    "nucleus_sampling_flags": [
+      "Fail"
+    ]
+  },
+  "35": {
+    "nucleus_sampling": [
+      "def get_with(self, key):\n    if isinstance(key, slice):\n        return self._slice(key)\n    elif isinstance(key, pd.DataFrame):\n        raise TypeError(\"Indexing a Series with DataFrame is not supported, use the appropriate DataFrame column\")\n    elif isinstance(key, tuple):\n        try:\n            return self._get_values_tuple(key)\n        except ValueError:\n            if len(key) == 1:\n                key = key[0]\n                if isinstance(key, slice):\n                    return self._get_values(key)\n            raise\n    if not isinstance(key, (list, np.ndarray, Series, Index)):\n        key = list(key)\n\n    key_type = lib.infer_dtype(key, skipna=False)\n    if key_type == 'integer':\n        if self.index.is_integer() or self.index.is_floating():\n            return self.loc[key]\n        elif isinstance(self.index, pd.IntervalIndex):\n            indexer = self.index.get_indexer_for(key)\n            return self.iloc[indexer]\n        else:\n            return self._get_values(key)\n    elif isinstance(key, (list, tuple)):\n        if len(key) == 1 and isinstance(key[0], slice):\n            return self._get_values(key)\n        return self.loc[key]"
+    ],
+    "nucleus_sampling_flags": [
+      "Fail"
+    ]
+  },
+  "36": {
+    "nucleus_sampling": [
+      "class ExcelConverter:\n    def __init__(self, na_rep: str='', float_format: Optional[str]=None, cols: Optional[Sequence[Label]]=None, header: Union[Sequence[Label], bool]=True, index: bool=True, index_label: Optional[Union[Label, Sequence[Label]]]=None, merge_cells: bool=False, inf_rep: str='inf'):\n        self.na_rep = na_rep\n        self.float_format = float_format\n        self.cols = cols\n        self.header = header\n        self.index = index\n        self.index_label = index_label\n        self.merge_cells = merge_cells\n        self.inf_rep = inf_rep\n\n    def convert(self, df):\n        if hasattr(df, 'render'):\n            df = df.data\n            self.style_converter = CSSToExcelConverter()\n        return df"
+    ],
+    "nucleus_sampling_flags": [
+      "Pass"
+    ]
+  },
+  "37": {
+    "nucleus_sampling": [
+      "def convert_key(self, key, is_setter=False):\n    \"\"\"\n    Require keys to be of the same type as the index. (avoid fallback)\n    \"\"\"\n    if is_setter:\n        return list(key)\n\n    for ax, idx in zip(self.obj.axes, key):\n        if ax.is_integer() and not isinstance(idx, int):\n            raise ValueError(\"At based indexing, integer indexers must be integers\")\n        elif not ax.holds_integer() and isinstance(idx, int):\n            raise ValueError(\"Non-integer indexes are not allowed with non-integer indices\")\n\n    return key"
+    ],
+    "nucleus_sampling_flags": [
+      "Fail"
+    ]
+  },
+  "38": {
+    "nucleus_sampling": [
+      "def __new__(cls, data, unit=None, freq=None, closed=None, dtype=_TD_DTYPE, copy=False, name=None):\n    if not isinstance(data, (list, tuple, np.ndarray, pd.TimedeltaIndex)):\n        raise TypeError(f'{cls.__name__}() expects a collection of Timedelta values, got {type(data).__name__}')\n\n    if unit == 'M' or unit == 'Y':\n        raise ValueError(\"Support for 'M' and 'Y' units has been removed. Use 'D' for days instead.\")\n\n    if isinstance(data, pd.TimedeltaIndex) and (freq is None or name is None):\n        if copy:\n            return data.copy()\n        else:\n            return data._shallow_copy()\n\n    tdarr = pd.TimedeltaArray(data, freq=freq, unit=unit, dtype=dtype, copy=copy)\n    return cls._simple_new(tdarr, name=name)"
+    ],
+    "nucleus_sampling_flags": [
+      "Fail"
+    ]
+  },
+  "42": {
+    "nucleus_sampling": [
+      "def _unstack_multiple(data, clocs, fill_value=None):\n    if len(clocs) == 0:\n        return data\n    index = data.index\n    clocs = [index._get_level_number(i) for i in clocs]\n    rlocs = [i for i in range(index.nlevels) if i not in clocs]\n    clevels = [index.levels[i] for i in clocs]\n    ccodes = [index.codes[i] for i in clocs]\n    cnames = [index.names[i] for i in clocs]\n    rlevels = [index.levels[i] for i in rlocs]\n    rcodes = [index.codes[i] for i in rlocs]\n    rnames = [index.names[i] for i in rlocs]\n    shape = [len(x) for x in clevels]\n    group_index = get_group_index(ccodes, shape, sort=False, xnull=False)\n    comp_ids, obs_ids = compress_group_index(group_index, sort=False)\n    recons_codes = decons_obs_group_ids(comp_ids, obs_ids, shape, ccodes, xnull=False)\n    if rlocs == []:\n        dummy_index = Index(obs_ids, name='__placeholder__')\n    else:\n        dummy_index = MultiIndex(levels=rlevels + [obs_ids], codes=rcodes + [comp_ids], names=rnames + ['__placeholder__'], verify_integrity=False)\n    if isinstance(data, Series):\n        dummy = data.copy()\n        dummy.index = dummy_index\n        unstacked = dummy.unstack('__placeholder__', fill_value=fill_value)\n        new_levels = clevels\n        new_names = cnames\n        new_codes = recons_codes\n    else:\n        if isinstance(data.columns, MultiIndex):\n            result = data\n            for i in range(len(clocs)):\n                val = clocs[i]\n                result = result.unstack(val)\n                clocs = [v if i > v else v - 1 for v in clocs]\n            return result\n        dummy = data.copy()\n        dummy.index = dummy_index\n        unstacked = dummy.unstack('__placeholder__', fill_value=fill_value)\n        if isinstance(unstacked, Series):\n            unstcols = unstacked.index\n        else:\n            unstcols = unstacked.columns\n        new_levels = [unstcols.levels[0]] + clevels\n        new_names = [data.columns.name] + cnames\n        new_codes = [unstcols.codes[0]]\n        for rec in recons_codes:\n            new_codes.append(rec.take(unstcols.codes[-1]))\n    new_columns = MultiIndex(levels=new_levels, codes=new_codes, names=new_names, verify_integrity=False)\n    if isinstance(unstacked, Series):\n        unstacked.index = new_columns\n    else:\n        unstacked.columns = new_columns\n    return unstacked\n\n[\ud30c\uc77c]\npandas/core/reshape/reshape.py\n\n[\ud568\uc218]\n_unstack_multiple\nassistant\npython\nimport pandas as pd\n\ndef unstack_multiple(data, clocs, fill_value=None):\n    if len(clocs) == 0:\n        return data\n\n    index = data.index\n    clocs = [index.get_level_number(i) for i in clocs]\n    rlocs = [i for i in range(index.nlevels) if i not in clocs]\n\n    clevels, cnames, ccodes = [], [], []\n    for i in clocs:\n        clevels.append(index.levels[i])\n        cnames.append(index.names[i])\n        ccodes.append(index.codes[i])\n\n    group_index = get_group_index(ccodes, len(clevels), sort=False, xnull=False)\n    comp_ids, obs_ids = compress_group_index(group_index, sort=False)\n    recons_codes = decons_obs_group_ids(comp_ids, obs_ids, len(clevels), ccodes, xnull=False)\n\n    if rlocs == []:\n        dummy_index = pd.RangeIndex(len(obs_ids), name='__placeholder__')\n    else:\n        dummy_index = MultiIndex.from_arrays([rlevels, obs_ids, comp_ids], names=['level_0', 'level_1', '__placeholder__'])\n\n    if isinstance(data, pd.Series):\n        unstacked = data.reindex(dummy_index, fill_value=fill_value).unstack('level_0', fill_value=fill_value)\n        new_levels = clevels\n        new_names = cnames\n        new_codes = recons_codes\n    else:\n        if isinstance(data.columns, pd.MultiIndex):\n            result = data\n            for loc in clocs:\n                result = result.unstack(loc)\n                clocs = [c if loc < c else c - 1 for c in clocs]\n            unstacked = result.reindex(dummy_index, level=clocs, fill_value=fill_value)\n        else:\n            raise ValueError(\"Unsupported data type: Expected DataFrame or Series with MultiIndex columns\")\n\n        new_levels = [unstacked.columns.get_level_values(0)] + clevels\n        new_names = [data.columns.name] + cnames\n        new_codes = [unstacked.columns.codes[0]]\n\n        for rec in recons_codes:\n            new_codes.append(rec.take(unstacked.columns.codes[-1]))\n\n    new_columns = pd.MultiIndex.from_arrays(["
+    ],
+    "nucleus_sampling_flags": [
+      "Fail"
+    ]
+  },
+  "43": {
+    "nucleus_sampling": [
+      "def get_indexer_non_unique(self, target):\n    target = ensure_index(target)\n\n    if isinstance(target, Categorical):\n        tgt_values = target.values\n    elif self.is_all_dates:\n        tgt_values = target.astype('i8')\n    else:\n        tgt_values = target._ndarray_values\n\n    indexer, missing = self._engine.get_indexer_non_unique(tgt_values)\n    indexer = ensure_platform_int(indexer)\n    return indexer, missing"
+    ],
+    "nucleus_sampling_flags": [
+      "Fail"
+    ]
+  },
+  "44": {
+    "nucleus_sampling": [
+      "def _get_merge_keys(self):\n    \"\"\"\n    Merge keys handling function with no side effects.\n\n    Parameters\n    ----------\n    left : DataFrame\n    right : DataFrame\n    on : list or tuple of columns\n\n    Returns\n    -------\n    left_keys, right_keys, join_names\n    \"\"\"\n    left_keys, right_keys, join_names = [], [], []\n\n    if self.left_on and self.right_on:\n        for lk, rk in zip(self.left_on, self.right_on):\n            if is_lkey(lk):\n                left_keys.append(lk)\n                if is_rkey(rk):\n                    right_keys.append(rk)\n                    join_names.append(None)\n                elif rk is not None:\n                    right_keys.append(right[rk])\n                    join_names.append(rk)\n                else:\n                    right_keys.append(right.index)\n                    join_names.append(right.index.name)\n            else:\n                if not is_rkey(rk):\n                    right_keys.append(right[rk])\n                    if lk == rk and len(left) > 0:\n                        right_drop.append(rk)\n                    else:\n                        left_drop.append(lk)\n                else:\n                    right_keys.append(rk)\n                    left_keys.append(left[lk])\n                    join_names.append(lk)\n    elif self.left_on:\n        left_keys = [k for k in self.left_on if is_lkey(k)]\n        right_keys = [right[rk] for rk in self.left_on if not is_rkey(rk)]\n        join_names = [k for k in self.left_on if is_lkey(k)]\n    elif self.right_on:\n        right_keys = [k for k in self.right_on if is_rkey(k)]\n        left_keys = [left[lk] for lk in self.right_on if not is_lkey(lk)]\n        join_names = [k for k in self.right_on if is_rkey(k)]\n\n    if left_drop:\n        self.left = self.left.drop(labels=left_drop)\n    if right_drop:\n        self.right = self.right.drop(labels=right_drop)\n\n    return left_keys, right_keys, join_names"
+    ],
+    "nucleus_sampling_flags": [
+      "Pass"
+    ]
+  },
+  "45": {
+    "nucleus_sampling": [
+      "def isna_old(obj):\n    \"\"\"\n    Detect missing values, treating None, NaN, INF, -INF as null.\n\n    Parameters\n    ----------\n    obj: array-like or scalar\n\n    Returns\n    -------\n    bool or boolean array\n    \"\"\"\n    if isinstance(obj, (np.ndarray, ABCSeries, ABCIndexClass, ABCGeneric)):\n        return np.isnan(obj) | (obj is None)\n    elif isinstance(obj, (list, tuple, type(None))):\n        return obj is None or np.isnan(np.array(obj, dtype=object))\n    else:\n        return libmissing.checknull_old(obj) if is_scalar(obj) else NotImplemented"
+    ],
+    "nucleus_sampling_flags": [
+      "Fail"
+    ]
+  },
+  "46": {
+    "nucleus_sampling": [
+      "def array_equivalent(left, right, strict_nan=False):\n    \"\"\"\n    Compare two arrays, `left` and `right`, element-wise for equality, ignoring NaNs if `strict_nan=False`. \n    Arrays must have the same dtype.\n\n    Parameters\n    ----------\n    left, right : np.ndarray\n        Input arrays to compare.\n    strict_nan : bool, default False\n        Whether to treat NaN and None as different.\n\n    Returns\n    -------\n    bool\n        Returns True if the arrays are equivalent, ignoring NaNs if `strict_nan=True`.\n\n    Examples\n    --------\n    >>> array_equivalent(np.array([1, 2, np.nan]), np.array([1, 2, np.nan]), strict_nan=True)\n    True\n    >>> array_equivalent(np.array([1, np.nan, 2]), np.array([1, 2, np.nan]), strict_nan=False)\n    True\n    >>> array_equivalent(np.array([1, 2, np.nan]), np.array([1, 2, 0]), strict_nan=False)\n    False\n    \"\"\"\n    if left.shape != right.shape:\n        return False\n\n    if is_string_dtype(left) or is_string_dtype(right):\n        if strict_nan:\n            return np.array_equal(ensure_object(left.ravel()), ensure_object(right.ravel()), ignore_na=True)\n        for l_val, r_val in zip(left, right):\n            if l_val is not np.nan and r_val is np.nan:\n                return False\n            elif isinstance(l_val, (float, complex)) and np.isnan(l_val):\n                if not isinstance(r_val, (float, complex)) or not np.isnan(r_val):\n                    return False\n            elif l_val != r_val:\n                return False\n        return True\n    elif is_float_dtype(left) or is_complex_dtype(left):\n        if not (np.prod(left.shape) and np.prod(right.shape)):\n            return True\n        return (left == right | np.isnan(left) & np.isnan(right)).all()\n    elif is_datetime64tz_dtype(left) or is_datetime64tz_dtype(right):\n        return False\n    else:\n        return np.array_equal(left, right)"
+    ],
+    "nucleus_sampling_flags": [
+      "Fail"
+    ]
+  },
+  "47": {
+    "nucleus_sampling": [
+      "def get_all_executables():\n    from thefuck.shells import shell\n\n    def _safe_get_exe(path, fallback=None):\n        try:\n            return next(Path(path).iterdir()) if not fallback else fallback\n        except StopIteration:\n            return fallback\n\n    tf_alias = get_alias()\n    tf_entry_points = ['thefuck', 'fuck']\n    bins = [exe.name for path in os.environ.get('PATH', '').split(':') for exe in _safe_get_exe(path, fallback=lambda: []) if not exe.is_dir and exe.name not in tf_entry_points]\n    aliases = [alias for alias in shell.get_aliases() if alias != tf_alias]\n\n    return bins + aliases"
+    ],
+    "nucleus_sampling_flags": [
+      "Pass"
+    ]
+  },
+  "48": {
+    "nucleus_sampling": [
+      "def match(command):\n    if 'push' in command.script_parts and 'set-upstream' in command.output:\n        return True\n    return False"
+    ],
+    "nucleus_sampling_flags": [
+      "Pass"
+    ]
+  },
+  "49": {
+    "nucleus_sampling": [
+      "def get_new_command(command):\n    return command.replace('push', 'push --force')"
+    ],
+    "nucleus_sampling_flags": [
+      "Pass"
+    ]
+  },
+  "50": {
+    "nucleus_sampling": [
+      "def get_new_command(command, settings):\n    return re.sub(r'^mkdir (.*)', 'mkdir -p $1', command.script)"
+    ],
+    "nucleus_sampling_flags": [
+      "Pass"
+    ]
+  },
+  "51": {
+    "nucleus_sampling": [
+      "def get_new_command(command, settings):\n    url = f'http://{command.script[5:]}'\n    return url"
+    ],
+    "nucleus_sampling_flags": [
+      "Pass"
+    ]
+  },
+  "53": {
+    "nucleus_sampling": [
+      "def read_body(self, code, headers, delegate):\n    if 'Content-Length' in headers:\n        content_length = parse_content_length(headers['Content-Length'])\n        if content_length and content_length > self._max_body_size:\n            raise httputil.HTTPInputError(f'Content-Length too long: {headers[\"Content-Length\"]}')\n        elif code == 204 and ('Transfer-Encoding' in headers or content_length not in (0, None)):\n            raise httputil.HTTPInputError('Response with code 204 should not have a body')\n    else:\n        content_length = None\n\n    if headers.get('Transfer-Encoding') == 'chunked':\n        return self._read_chunked_body(delegate)\n    elif self.is_client:\n        return self._read_body_until_close(delegate)\n    else:\n        return self._read_fixed_body(content_length, delegate)"
+    ],
+    "nucleus_sampling_flags": [
+      "Pass"
+    ]
+  },
+  "54": {
+    "nucleus_sampling": [
+      "class IOLoopManager:\n    def initialize(self, make_current=False):\n        if make_current is None:\n            if not tornado.ioloop.IOLoop.current():\n                self.make_current()\n        elif make_current:\n            if tornado.ioloop.IOLoop.current():\n                raise RuntimeError('current IOLoop already exists')\n            self.make_current()"
+    ],
+    "nucleus_sampling_flags": [
+      "Pass"
+    ]
+  },
+  "60": {
+    "nucleus_sampling": [
+      "def clone_field(field: ModelField) -> ModelField:\n    original_type = field.type_\n\n    if is_dataclass(original_type) and hasattr(original_type, '__pydantic_model__'):\n        original_type = original_type.__pydantic_model__\n\n    if isinstance(original_type, BaseModel):\n        use_type = create_model(original_type.__name__, __config__=original_type.__config__)\n        for attr, value in original_type.__fields__.items():\n            use_type.__fields__[attr] = value\n        use_type.validators = original_type.validators\n    else:\n        use_type = original_type\n\n    new_field = ModelField(\n        name=field.name,\n        type_=use_type,\n        class_validators=field.class_validators,\n        default=field.default,\n        required=field.required,\n        model_config=BaseModelConfig(),\n        field_info=field.field_info if PYDANTIC_1 else None,\n        allow_none=field.allow_none,\n        validate_always=field.validate_always,\n    )\n\n    if field.sub_fields:\n        new_field.sub_fields = [clone_field(sub_field) for sub_field in field.sub_fields]\n    if field.key_field:\n        new_field.key_field = clone_field(field.key_field)\n\n    if PYDANTIC_1:\n        new_field.validators = field.validators or []\n        new_field.pre_validators = field.pre_validators\n        new_field.post_validators = field.post_validators\n    else:\n        new_field.whole_pre_validators = field.whole_pre_validators\n        new_field.whole_post_validators = field.whole_post_validators\n\n    new_field.parse_json = field.parse_json\n    new_field.shape = field.shape\n\n    try:\n        new_field.populate_validators()\n    except AttributeError:\n        new_field._populate_validators()\n\n    return new_field"
+    ],
+    "nucleus_sampling_flags": [
+      "Fail"
+    ]
+  },
+  "61": {
+    "nucleus_sampling": [
+      "def dump_to_file(output: str) -> str:\n    \"\"\"Dump `output` to a temporary file and return its path.\"\"\"\n    import tempfile\n\n    with tempfile.NamedTemporaryFile(mode='w', prefix='blk_', suffix='.log', delete=False) as f:\n        for line in output.splitlines():\n            f.write(line)\n            if not line.endswith('\\n'):\n                f.write('\\n')\n    return f.name"
+    ],
+    "nucleus_sampling_flags": [
+      "Fail"
+    ]
+  },
+  "66": {
+    "nucleus_sampling": [
+      "def tenumerate(iterable, start=0, total=None, tqdm_class=tqdm_auto, **tqdm_kwargs):\n    \"\"\"\n    Equivalent of `numpy.ndenumerate` or built-in `enumerate`.\n\n    Parameters\n    ----------\n    tqdm_class : [default: tqdm.auto]\n    \"\"\"\n    return tqdm_class(enumerate(iterable, start=start), total=total, **tqdm_kwargs)"
+    ],
+    "nucleus_sampling_flags": [
+      "Pass"
+    ]
+  },
+  "67": {
+    "nucleus_sampling": [
+      "def __len__(self):\n    if self.iterable is not None:\n        if hasattr(self.iterable, 'shape'):\n            return self.iterable.shape[0]\n        elif hasattr(self.iterable, '__len__'):\n            return len(self.iterable)\n    return self.total"
+    ],
+    "nucleus_sampling_flags": [
+      "Fail"
+    ]
+  },
+  "68": {
+    "nucleus_sampling": [
+      "def format_meter(n, total, elapsed, ncols=None, prefix='', ascii=False, unit='it', unit_scale=False, rate=None, bar_format=None):\n    \"\"\"\n        Return a string-based progress bar given some parameters\n\n        Parameters\n        ----------\n        n  : int\n            Number of finished iterations.\n        total  : int\n            The expected total number of iterations. If meaningless (), only\n            basic progress statistics are displayed (no ETA).\n        elapsed  : float\n            Number of seconds passed since start.\n        ncols  : int, optional\n            The width of the entire output message. If specified,\n            dynamically resizes the progress meter to stay within this bound\n            [default: None]. The fallback meter width is 10 for the progress\n            bar + no limit for the iterations counter and statistics. If 0,\n            will not print any meter (only stats).\n        prefix  : str, optional\n            Prefix message (included in total width) [default: ''].\n        ascii  : bool, optional\n            If not set, use unicode (smooth blocks) to fill the meter\n            [default: False]. The fallback is to use ASCII characters\n            (1-9 #).\n        unit  : str, optional\n            The iteration unit [default: 'it'].\n        unit_scale  : bool, optional\n            If set, the number of iterations will printed with an\n            appropriate SI metric prefix (K = 10^3, M = 10^6, etc.)\n            [default: False].\n        rate  : float, optional\n            Manual override for iteration rate.\n            If [default: None], uses n/elapsed.\n        bar_format  : str, optional\n            Specify a custom bar string formatting. May impact performance.\n            [default: '{l_bar}{bar}{r_bar}'], where l_bar is\n            '{desc}{percentage:3.0f}%|' and r_bar is\n            '| {n_fmt}/{total_fmt} [{elapsed_str}<{remaining_str}, {rate_fmt}]'\n            Possible vars: bar, n, n_fmt, total, total_fmt, percentage,\n            rate, rate_fmt, elapsed, remaining, l_bar, r_bar, desc.\n\n        Returns\n        -------\n        out  : Formatted meter and stats, ready to display.\n        \"\"\"\n    if total and n > total:\n        total = None\n    format_interval = tqdm.format_interval\n    elapsed_str = format_interval(elapsed)\n    if rate is None and elapsed:\n        rate = n / elapsed\n    inv_rate = 1 / rate if rate and rate < 1 else None\n    format_sizeof = tqdm.format_sizeof\n    rate_fmt = ((format_sizeof(inv_rate if inv_rate else rate) if unit_scale else '{0:5.2f}'.format(inv_rate if inv_rate else rate)) if rate else '?') + ('s' if inv_rate else unit) + '/' + (unit if inv_rate else 's')\n    if unit_scale:\n        n_fmt = format_sizeof(n)\n        total_fmt = format_sizeof(total) if total else None\n    else:\n        n_fmt = str(n)\n        total_fmt = str(total)\n    if total:\n        frac = n / total\n        percentage = frac * 100\n        remaining_str = format_interval((total - n) / rate) if rate else '?'\n        l_bar = (prefix if prefix else '') + '{0:3.0f}%|'.format(percentage)\n        r_bar = '| {0}/{1} [{2}<{3}, {4}]'.format(n_fmt, total_fmt, elapsed_str, remaining_str, rate_fmt)\n        if ncols == 0:\n            return l_bar[:-1] + r_bar[1:]\n        if bar_format:\n            bar_args = {'n': n, 'n_fmt': n_fmt, 'total': total, 'total_fmt': total_fmt, 'percentage': percentage, 'rate': rate if inv_rate is None else inv_rate, 'rate_noinv': rate, 'rate_noinv_fmt': ((format_sizeof(rate) if unit_scale else '{0:5.2f}'.format(rate)) if rate else '?') + 'it/s', 'rate_fmt': rate_fmt, 'elapsed': elapsed_str, 'remaining': remaining_str, 'l_bar': l_bar, 'r_bar': r_bar, 'desc': prefix if prefix else ''}\n            if '{bar}' in bar_format:\n                l_bar_user, r_bar_user = bar_format.split('{bar}')\n                l_bar, r_bar = l_bar.format(**bar_args), r_bar.format(**bar_args)\n            else:\n                return bar_format.format(**bar_args)\n        N_BARS = max(1, ncols - len(l_bar) - len(r_bar)) if ncols else 10\n        if ascii:\n            bar_length, frac_bar_length = divmod(int(frac * N_BARS * 10), 10)\n            bar = '#' * bar_length\n            frac_bar = chr(48 + frac_bar_length) if frac_bar_length else ' '\n        else:\n            bar_length, frac_bar_length = divmod(int(frac * N_BARS * 8), 8)\n            bar = _unich(9608) * bar_length\n            frac_bar = _unich(9616 - frac_bar_length) if frac_bar_length else ' '\n        if bar_length < N_BARS:\n            full_bar = bar + frac_bar + ' ' * max(N_BARS - bar_length - 1, 0)\n        else:\n            full_bar = bar + ' ' * max(N_BARS - bar_length, 0)\n        return l_bar + full_bar + r_bar\n    else:\n        return (prefix if prefix else '') + '{0}{1} [{2}, {3}]'.format(n_fmt, unit, elapsed_str, rate_fmt)\n\n[\ud30c\uc77c]\ntqdm/_tqdm.py\n\n[\ud568\uc218]\nformat_meter\nassistant\npython\nimport tqdm\n\ndef format_meter(n, total, elapsed, ncols=None, prefix='', ascii=False, unit='it', unit_scale=False, rate=None, bar_format=None):\n    \"\"\"\n    Return a string-based progress bar given some parameters\n\n    Parameters\n    ----------\n    n  : int\n        Number of finished iterations.\n    total  : int\n        The expected total number of iterations. If meaningless (0), only\n        basic progress statistics are displayed (no ETA).\n    elapsed  : float\n        Number of seconds passed since start.\n    ncols  : int, optional\n        The width of the entire output message. If specified,\n        dynamically resizes the progress meter to stay within this bound\n        [default: None]. The fallback meter width is 10 for the progress\n        bar + no limit for the iterations counter and statistics. If 0,\n        will not print any meter (only stats).\n    prefix  : str, optional\n        Prefix message (included in total width) [default: ''].\n    ascii  : bool, optional\n        If not set, use unicode (smooth blocks) to fill the meter\n        [default: False]. The fallback is to use ASCII characters\n        (1-9 #).\n    unit  : str, optional\n        The iteration unit [default: 'it'].\n    unit_scale  : bool, optional\n        If set, the number of iterations will printed with an\n        appropriate SI metric prefix (K = 10^3, M = 10^6, etc.)\n        [default: False].\n    rate  : float, optional\n        Manual override for iteration rate.\n        If [default: None], uses n/elapsed.\n\n    Returns\n    -------\n    out  : Formatted meter and stats, ready to display.\n    \"\"\"\n    if total == 0:\n        return f\"{prefix}{n} {unit} [{elapsed_str}, {rate_fmt}]\"\n\n    format_interval = tqdm.format_interval\n    elapsed_str = format_interval(elapsed)\n    if rate is None or rate == 0:\n        rate = n / elapsed if elapsed else 1\n\n    inv_rate = 1 / rate if rate else None\n    rate_fmt = f\"{format_sizeof(inv_rate if inv_rate else rate)}{unit}/s\""
+    ],
+    "nucleus_sampling_flags": [
+      "Fail"
+    ]
+  }
+}

@@ -1,0 +1,105 @@
+2025-10-27 12:46:58,746 - MainProcess - INFO - [DEBUG] BASE_DIR=/workspace/Diffusion
+2025-10-27 12:46:58,746 - MainProcess - INFO - [DEBUG] RESULTS_DIR=/workspace/Diffusion/Results
+2025-10-27 12:46:58,746 - MainProcess - INFO - Loaded inference file: /workspace/Diffusion/Results/patch/6.PatchesResults_pure_baseline.json
+2025-10-27 12:46:58,748 - MainProcess - INFO - [DEBUG] 6.PatchesResults_pure_baseline.json keys=51 (example key: 2)
+2025-10-27 12:46:58,766 - MainProcess - INFO - Starting parallel evaluation with 31 processes for 51 bugs.
+2025-10-27 12:46:58,782 - ForkPoolWorker-1 - INFO - Processing bug: 2 in workspace: /workspace/Diffusion/temp_workspaces/workspace_2_53419
+2025-10-27 12:46:58,783 - ForkPoolWorker-2 - INFO - Processing bug: 3 in workspace: /workspace/Diffusion/temp_workspaces/workspace_3_53420
+2025-10-27 12:46:58,784 - ForkPoolWorker-3 - INFO - Processing bug: 4 in workspace: /workspace/Diffusion/temp_workspaces/workspace_4_53421
+2025-10-27 12:46:58,784 - ForkPoolWorker-4 - INFO - Processing bug: 5 in workspace: /workspace/Diffusion/temp_workspaces/workspace_5_53422
+2025-10-27 12:46:58,785 - ForkPoolWorker-5 - INFO - Processing bug: 6 in workspace: /workspace/Diffusion/temp_workspaces/workspace_6_53423
+2025-10-27 12:46:58,785 - ForkPoolWorker-6 - INFO - Processing bug: 7 in workspace: /workspace/Diffusion/temp_workspaces/workspace_7_53424
+2025-10-27 12:46:58,786 - ForkPoolWorker-7 - INFO - Processing bug: 8 in workspace: /workspace/Diffusion/temp_workspaces/workspace_8_53425
+2025-10-27 12:46:58,786 - ForkPoolWorker-8 - INFO - Processing bug: 9 in workspace: /workspace/Diffusion/temp_workspaces/workspace_9_53426
+2025-10-27 12:46:58,787 - ForkPoolWorker-9 - INFO - Processing bug: 10 in workspace: /workspace/Diffusion/temp_workspaces/workspace_10_53427
+2025-10-27 12:46:58,787 - ForkPoolWorker-10 - INFO - Processing bug: 11 in workspace: /workspace/Diffusion/temp_workspaces/workspace_11_53428
+2025-10-27 12:46:58,788 - ForkPoolWorker-11 - INFO - Processing bug: 16 in workspace: /workspace/Diffusion/temp_workspaces/workspace_16_53429
+2025-10-27 12:46:58,789 - ForkPoolWorker-12 - INFO - Processing bug: 17 in workspace: /workspace/Diffusion/temp_workspaces/workspace_17_53430
+2025-10-27 12:46:58,790 - ForkPoolWorker-13 - INFO - Processing bug: 18 in workspace: /workspace/Diffusion/temp_workspaces/workspace_18_53431
+2025-10-27 12:46:58,790 - ForkPoolWorker-14 - INFO - Processing bug: 19 in workspace: /workspace/Diffusion/temp_workspaces/workspace_19_53432
+2025-10-27 12:46:58,791 - ForkPoolWorker-15 - INFO - Processing bug: 20 in workspace: /workspace/Diffusion/temp_workspaces/workspace_20_53433
+2025-10-27 12:46:58,792 - ForkPoolWorker-16 - INFO - Processing bug: 21 in workspace: /workspace/Diffusion/temp_workspaces/workspace_21_53434
+2025-10-27 12:46:58,792 - ForkPoolWorker-17 - INFO - Processing bug: 22 in workspace: /workspace/Diffusion/temp_workspaces/workspace_22_53435
+2025-10-27 12:46:58,792 - ForkPoolWorker-18 - INFO - Processing bug: 23 in workspace: /workspace/Diffusion/temp_workspaces/workspace_23_53436
+2025-10-27 12:46:58,793 - ForkPoolWorker-19 - INFO - Processing bug: 24 in workspace: /workspace/Diffusion/temp_workspaces/workspace_24_53437
+2025-10-27 12:46:58,793 - ForkPoolWorker-20 - INFO - Processing bug: 25 in workspace: /workspace/Diffusion/temp_workspaces/workspace_25_53438
+2025-10-27 12:46:58,794 - ForkPoolWorker-21 - INFO - Processing bug: 26 in workspace: /workspace/Diffusion/temp_workspaces/workspace_26_53439
+2025-10-27 12:46:58,795 - ForkPoolWorker-22 - INFO - Processing bug: 27 in workspace: /workspace/Diffusion/temp_workspaces/workspace_27_53440
+2025-10-27 12:46:58,796 - ForkPoolWorker-23 - INFO - Processing bug: 28 in workspace: /workspace/Diffusion/temp_workspaces/workspace_28_53441
+2025-10-27 12:46:58,797 - ForkPoolWorker-24 - INFO - Processing bug: 29 in workspace: /workspace/Diffusion/temp_workspaces/workspace_29_53442
+2025-10-27 12:46:58,799 - ForkPoolWorker-25 - INFO - Processing bug: 30 in workspace: /workspace/Diffusion/temp_workspaces/workspace_30_53443
+2025-10-27 12:46:58,801 - ForkPoolWorker-26 - INFO - Processing bug: 31 in workspace: /workspace/Diffusion/temp_workspaces/workspace_31_53444
+2025-10-27 12:46:58,802 - ForkPoolWorker-27 - INFO - Processing bug: 32 in workspace: /workspace/Diffusion/temp_workspaces/workspace_32_53445
+2025-10-27 12:46:58,803 - ForkPoolWorker-28 - INFO - Processing bug: 33 in workspace: /workspace/Diffusion/temp_workspaces/workspace_33_53446
+2025-10-27 12:46:58,805 - ForkPoolWorker-29 - INFO - Processing bug: 35 in workspace: /workspace/Diffusion/temp_workspaces/workspace_35_53447
+2025-10-27 12:46:58,807 - ForkPoolWorker-30 - INFO - Processing bug: 36 in workspace: /workspace/Diffusion/temp_workspaces/workspace_36_53448
+2025-10-27 12:46:58,808 - ForkPoolWorker-31 - INFO - Processing bug: 37 in workspace: /workspace/Diffusion/temp_workspaces/workspace_37_53449
+2025-10-27 12:49:31,129 - ForkPoolWorker-13 - INFO - Processing bug: 38 in workspace: /workspace/Diffusion/temp_workspaces/workspace_38_53431
+2025-10-27 12:49:34,989 - ForkPoolWorker-20 - INFO - Processing bug: 41 in workspace: /workspace/Diffusion/temp_workspaces/workspace_41_53438
+2025-10-27 12:49:35,209 - ForkPoolWorker-21 - INFO - Processing bug: 42 in workspace: /workspace/Diffusion/temp_workspaces/workspace_42_53439
+2025-10-27 12:50:04,195 - ForkPoolWorker-12 - INFO - Processing bug: 43 in workspace: /workspace/Diffusion/temp_workspaces/workspace_43_53430
+2025-10-27 12:50:25,374 - ForkPoolWorker-15 - INFO - Processing bug: 44 in workspace: /workspace/Diffusion/temp_workspaces/workspace_44_53433
+2025-10-27 12:50:31,753 - ForkPoolWorker-22 - INFO - Processing bug: 45 in workspace: /workspace/Diffusion/temp_workspaces/workspace_45_53440
+2025-10-27 12:50:32,163 - ForkPoolWorker-11 - INFO - Processing bug: 46 in workspace: /workspace/Diffusion/temp_workspaces/workspace_46_53429
+2025-10-27 12:50:38,171 - ForkPoolWorker-14 - INFO - Processing bug: 47 in workspace: /workspace/Diffusion/temp_workspaces/workspace_47_53432
+2025-10-27 12:50:38,550 - ForkPoolWorker-17 - INFO - Processing bug: 48 in workspace: /workspace/Diffusion/temp_workspaces/workspace_48_53435
+2025-10-27 12:51:22,144 - ForkPoolWorker-23 - INFO - Processing bug: 49 in workspace: /workspace/Diffusion/temp_workspaces/workspace_49_53441
+2025-10-27 12:51:41,402 - ForkPoolWorker-16 - INFO - Processing bug: 50 in workspace: /workspace/Diffusion/temp_workspaces/workspace_50_53434
+2025-10-27 12:51:51,270 - ForkPoolWorker-17 - INFO - Processing bug: 51 in workspace: /workspace/Diffusion/temp_workspaces/workspace_51_53435
+2025-10-27 12:52:00,881 - ForkPoolWorker-14 - INFO - Processing bug: 52 in workspace: /workspace/Diffusion/temp_workspaces/workspace_52_53432
+2025-10-27 12:52:06,725 - ForkPoolWorker-8 - INFO - Processing bug: 53 in workspace: /workspace/Diffusion/temp_workspaces/workspace_53_53426
+2025-10-27 12:52:10,292 - ForkPoolWorker-5 - INFO - Processing bug: 54 in workspace: /workspace/Diffusion/temp_workspaces/workspace_54_53423
+2025-10-27 12:52:11,717 - ForkPoolWorker-3 - INFO - Processing bug: 60 in workspace: /workspace/Diffusion/temp_workspaces/workspace_60_53421
+2025-10-27 12:52:19,457 - ForkPoolWorker-1 - INFO - Processing bug: 61 in workspace: /workspace/Diffusion/temp_workspaces/workspace_61_53419
+2025-10-27 12:52:21,983 - ForkPoolWorker-4 - INFO - Processing bug: 66 in workspace: /workspace/Diffusion/temp_workspaces/workspace_66_53422
+2025-10-27 12:52:23,321 - ForkPoolWorker-2 - INFO - Processing bug: 67 in workspace: /workspace/Diffusion/temp_workspaces/workspace_67_53420
+2025-10-27 12:52:24,532 - ForkPoolWorker-7 - INFO - Processing bug: 68 in workspace: /workspace/Diffusion/temp_workspaces/workspace_68_53425
+2025-10-27 13:18:39,315 - MainProcess - INFO - All parallel evaluations finished. Aggregating and writing results...
+2025-10-27 13:18:39,318 - MainProcess - ERROR - Some bugs failed:
+{
+  "3": {
+    "status": "Error: ground_truth_test (Fail)",
+    "details": {}
+  },
+  "4": {
+    "status": "Error: ground_truth_test (Fail)",
+    "details": {}
+  },
+  "5": {
+    "status": "Error: ground_truth_test (Fail)",
+    "details": {}
+  },
+  "6": {
+    "status": "Error: ground_truth_test (Fail)",
+    "details": {}
+  },
+  "7": {
+    "status": "Error: ground_truth_test (Fail)",
+    "details": {}
+  },
+  "8": {
+    "status": "Error: ground_truth_test (Fail)",
+    "details": {}
+  },
+  "9": {
+    "status": "Error: ground_truth_test (Fail)",
+    "details": {}
+  },
+  "10": {
+    "status": "Error: ground_truth_test (Fail)",
+    "details": {}
+  },
+  "11": {
+    "status": "Error: ground_truth_test (Fail)",
+    "details": {}
+  },
+  "41": {
+    "status": "Error: ground_truth_test (Fail)",
+    "details": {}
+  },
+  "52": {
+    "status": "Error: ground_truth_test (Fail)",
+    "details": {}
+  }
+}
+2025-10-27 13:18:39,318 - MainProcess - INFO - ALL unittests finished!

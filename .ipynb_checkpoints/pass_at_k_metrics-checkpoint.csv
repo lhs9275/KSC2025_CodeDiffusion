@@ -1,0 +1,5 @@
+pass@k,Baseline(%),CodeDiffusion(%),Baseline(count),CodeDiffusion(count)
+pass@1,35.29,31.37,18/51,16/51
+pass@3,35.29,33.99,18/51,17/51
+pass@5,35.29,34.81,18/51,17/51
+pass@10,35.29,35.29,18/51,18/51
